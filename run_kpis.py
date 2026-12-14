@@ -1,4 +1,4 @@
-"""Run one reproducible replication of the corrected baseline with passive KPIs."""
+"""Run one reproducible replication using Luana's final baseline KPIs."""
 import argparse
 from datetime import datetime, timezone
 import hashlib
@@ -11,11 +11,34 @@ import sys
 import uuid
 
 
+def export_kpis(model, directory, metadata):
+    """Export the same tables used by the baseline Excel, without a second calculator."""
+    import pandas as pd
+
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    summary, inventory, zero_stock = model.calculate_kpis()
+    result = dict(
+        metadata=metadata,
+        kpis={row['KPI']: None if pd.isna(row['Value']) else row['Value']
+              for row in summary.to_dict('records')},
+        average_inventory=inventory.to_dict('records'),
+        zero_stock_by_producer_type=zero_stock.to_dict('records'),
+    )
+    for name, table in [('kpi_summary', summary), ('average_inventory', inventory),
+                        ('zero_stock', zero_stock)]:
+        table.to_csv(directory / f'{name}.csv', index=False)
+    # Keep day 0 explicitly labelled so the raw records remain auditable.
+    model.datacollector.get_model_vars_dataframe().to_csv(directory / 'daily_records.csv', index_label='Step')
+    (directory / 'kpis.json').write_text(json.dumps(result, indent=2, allow_nan=False) + '\n')
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--seed', type=int, default=42)
     parser.add_argument('--days', type=int, default=365)
-    parser.add_argument('--output', type=Path, default=Path('results/kpis_second_draft'))
+    parser.add_argument('--output', type=Path, default=Path('results/kpis_final'))
     parser.add_argument('--excel', action='store_true', help='Also export the baseline Excel (includes day 0)')
     args = parser.parse_args()
     if args.days < 1:
@@ -40,20 +63,18 @@ def main():
                                                   for p in ('mesa', 'pandas', 'openpyxl')},
                     source_sha256={name: hashlib.sha256((source_dir / name).read_bytes()).hexdigest()
                                    for name in ('Assignment_code_baseline_corrected.py',
-                                                'kpi_measurements.py', 'run_kpis.py', 'kpi.md')})
+                                                'run_kpis.py', 'kpi.md', 'docs/Notas TP - SdS.pdf')})
     (directory / 'metadata.json').write_text(json.dumps(metadata, indent=2) + '\n')
     random.seed(args.seed)
-    model = baseline.CLSC_Model(results_dir=str(directory), run_timestamp=run_id, measure_kpis=True)
+    model = baseline.CLSC_Model(results_dir=str(directory), run_timestamp=run_id)
     for day in range(1, args.days + 1):
         model.step()
         if day % 30 == 0 or day == args.days:
             print(f'Day {day}/{args.days}', flush=True)
-    result = model.kpi_observer.export(directory, metadata)
+    result = export_kpis(model, directory, metadata)
     if args.excel:
         model.export_to_excel()
-    print(json.dumps({key: result['kpis'][key] for key in
-                      ('Stockout frequency', 'Average backorders', 'RTI turnover',
-                       'Recovery treatments per reuse')}, indent=2))
+    print(json.dumps(result['kpis'], indent=2))
     print(f'Results: {directory.resolve()}')
 
 

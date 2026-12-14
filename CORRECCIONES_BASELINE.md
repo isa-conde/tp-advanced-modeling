@@ -136,8 +136,8 @@ varios días hasta completar un UL:
 | 16 | Termina la recuperación y queda en stock del Pooler. | POOL | 1 |
 
 Cada cambio de nodo comienza una nueva permanencia. El tiempo en nodos anteriores
-no se acumula en este contador. Para medir el tiempo total de un ciclo, más adelante
-necesitaremos un historial o contador adicional.
+no se acumula en este contador. El tiempo de ciclo se mide por separado mediante
+los despachos consecutivos PRO → RDC incorporados por Luana; ver `kpi.md`.
 
 ## Qué se conserva del baseline
 
@@ -330,8 +330,8 @@ a ese Excel; las pruebas comprueban directamente los atributos de cada caja.
 
 ## Qué sigue después de la revisión del grupo
 
-Con estas dos correcciones revisadas, el próximo paso es acordar los KPIs e
-instrumentar su medición. Sigue pendiente preparar la configuración de seeds y
-replications para los experimentos, y aclarar la interpretación del stock inicial
-de los PROs mencionada en `ROADMAP.md`. El éxito de estas pruebas no equivale a
-validar todos los supuestos del modelo ni a demostrar mejoras de performance.
+Los cinco KPIs finales ya están instrumentados por Luana; sus definiciones y
+ejecución reproducible están en `kpi.md` y `MEDICIONES_KPIS.md`. Sigue pendiente
+preparar las réplicas de los experimentos y aclarar la interpretación del stock
+inicial de los PROs mencionada en `ROADMAP.md`. El éxito de estas pruebas no
+equivale a validar todos los supuestos del modelo ni a demostrar mejoras de performance.

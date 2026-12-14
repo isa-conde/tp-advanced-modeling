@@ -1,127 +1,74 @@
-# Plan de trabajo del assignment
+# Estado y próximos pasos del assignment
 
-## Qué pide la consigna
+La referencia vigente del grupo es [Notas TP - SdS](<docs/Notas TP - SdS.pdf>),
+con estado al 2 de diciembre de 2026. Los cinco KPIs allí definidos están
+implementados por Luana en esta branch. Las antiguas propuestas de métricas
+y políticas de noviembre dejan de ser el plan vigente.
 
-Fuente principal: [Problem description](https://drive.google.com/file/d/1QjMdU0VwPYSbuBlQMbN28AbJmM126r5s/view), slides 38-41.
+## Alcance de esta branch
 
-1. **Task 1:** analizar problemas de efficiency, effectiveness y RTI circularity
-   del Baseline Scenario, tanto dentro de los nodos como en los flujos entre ellos.
-   Definir performance measures y diseñar e implementar decision-making logics
-   que usen información individual de las RTIs para resolver esos problemas.
-2. **Task 2:** comparar Baseline y Traceability con las mismas métricas, cuantificar
-   mejoras y explicar su mecanismo y trade-offs.
-3. **Task 3:** realizar un ANOVA-based experimental analysis sobre al menos tres
-   performance measures, con al menos un factor y niveles justificados para cada
-   medida. Explicar cuándo la trazabilidad aporta más valor desde una perspectiva
-   managerial.
+- Original del profesor conservado en `Assignment_code_baseline.py`.
+- Baseline corregido e instrumentación de Luana en `Assignment_code_baseline_corrected.py`.
+- Definiciones finales en [kpi.md](kpi.md) y medición en [MEDICIONES_KPIS.md](MEDICIONES_KPIS.md).
+- Runner reproducible con seed, horizonte y destino exclusivos en `run_kpis.py`.
+- Excel de referencia de Luana en `kpis_baseline/`.
 
-Entregar una presentación de 15-20 slides (sin contar title y agenda), Python
-script y Excel si es necesario, en un ZIP `Group_XX` en WeBeep. La slide 3 indica
-10 de enero como deadline; confirmar año y fecha vigente en WeBeep. La frase
-"one week before" junto al examen del 14 de enero no coincide con esas fechas.
+El PDF describe pruebas de políticas A, D, A+D, B/B2 y C/E realizadas fuera de
+este checkout. Sus scripts y resultados de experimentos no están presentes en
+esta branch. Sus cifras son evidencia exploratoria del documento, no salidas
+reproducibles con los archivos de esta branch.
 
-El resto de este documento son propuestas del grupo para discutir, no políticas
-ni resultados impuestos por la profesora.
+## Pendientes de medición y validación
 
-## 1. Validar el modelo antes de diagnosticar
+- El sexto KPI, entregas al RDC en plazo, sigue propuesto y pendiente de adoptar
+  e instrumentar. Requiere cantidades y fechas de entregas parciales.
+- El inventario de RPOS se exporta agregado, como en la implementación de Luana.
+  Añadir detalle individual si el diagnóstico lo requiere.
+- Confirmar la interpretación del stock inicial de los productores: comienzan
+  con tipos compatibles; la descripción original dice «for each crate type».
+- El runner fija la seed global y el orden de hash. Para comparar políticas,
+  asegurar demanda externa común: la misma seed global no basta si una política
+  cambia el consumo de números aleatorios.
 
-El código original queda conservado. Se creó una copia de trabajo en
-`Assignment_code_baseline_corrected.py`. El detalle y las pruebas están en
-[CORRECCIONES_BASELINE.md](CORRECCIONES_BASELINE.md).
+## Cerrar Task 1
 
-Corregido en esa copia, pendiente de revisión por el grupo:
+Según el PDF, A es la candidata principal. Antes de cerrar la elección:
 
-- El constructor de las RTIs ahora conserva `washed`, `location`, `is_filled`
-  y `product` tal como se reciben.
-- Se activa la actualización diaria del RDC y se unifica el reloj en todos los
-  nodos: edad cero al llegar y, después, días transcurridos desde esa llegada.
+1. Explicar por qué baja el backlog y en algunas corridas deja más pares
+   productor–tipo vacíos. Empezar con demanda alta, baseline y A, seeds 101 y 102.
+2. Comparar pedidos externos por día, productor, cantidad y lead time. Reutilizar
+   una secuencia común por réplica para una comparación formal; permitir la
+   elección de tipo cuando sea parte de D.
+3. Cruzar stock y backorders por día, productor y tipo. En el Pooler, distinguir
+   disponibilidad lavada y backlog que requiere lavado. Stock sin lavar no
+   equivale necesariamente a stock esperando tratamiento.
+4. Aislar el aporte de RFID comparando baseline, A con prioridad por tipo y A
+   completa. Documentar cómo se conoce la condición individual al decidir.
+5. Revisar si quedan ULs del tipo requerido en RDC después de despachar camiones
+   mientras hay pedidos lavados atrasados. Retomar C solo con un problema de
+   retorno identificado y una hipótesis sobre el dato individual que aporta valor.
 
-Pendientes antes de experimentar:
+D queda como comparación de coordinación entre nodos; B/B2 permanecen en pausa.
+La combinación A+D no se elige solo por acortar ciclos: debe evaluarse junto con
+backorders y turnover, como explica el PDF.
 
-- Los PROs comienzan con stock solo de sus crate types compatibles. La slide de
-  descripción dice "for each crate type": confirmar si se refiere a compatibles.
-- Las decisiones aleatorias usan el módulo global `random`; el modelo no recibe
-  una seed. Además, se itera un `set` de tipos compatibles, cuyo orden puede variar
-  entre procesos. Una seed de Mesa por sí sola no controla esas decisiones.
+## Tasks 2 y 3
 
-Si se corrige el modelo, aplicar la misma corrección al baseline de comparación y
-al Traceability Scenario. Separar correcciones del modelo de las nuevas políticas,
-para no atribuir a RFID una mejora causada por un bug corregido.
+Comparar baseline y la política elegida con más réplicas y reportar la
+variabilidad de las diferencias. Cada réplica, no cada día, es una unidad
+experimental. Conservar configuración, código, versiones y entradas externas.
 
-Verificaciones propuestas: conservación del número de RTIs por tipo, ausencia de
-referencias duplicadas en los stocks, ULs completas, estados coherentes, cantidades
-no negativas y lead times/orden de activación diarios acordes al modelo.
+Para ANOVA, elegir al menos tres KPIs y justificar factores y niveles. Demanda
+y capacidad de screening son candidatos. Estudiar cuándo cambia el valor de
+la trazabilidad y distinguir significancia estadística de relevancia operativa.
 
-## 2. Preparar experimentos reproducibles
+## Consigna y entregables
 
-- Incorporar configuración de scenario, seed, horizonte y carpeta de resultados
-  sin editar constantes manualmente entre runs; mantener el original como referencia.
-- Guardar configuración, versiones y commit junto a cada resultado.
-- Hacer un piloto con varias replications y elegir su número según la precisión
-  deseada. Los 365 días de un run no son 365 replications independientes.
-- Para comparaciones pareadas, controlar la demanda y las demás fuentes exógenas
-  con streams separados. Repetir una seed global no garantiza los mismos inputs
-  si una política cambia el número de llamadas aleatorias.
-- Decidir y justificar si interesa el año completo desde el estado inicial o un
-  régimen estable; no descartar un warm-up automáticamente.
+La referencia original es el [Problem description](https://drive.google.com/file/d/1QjMdU0VwPYSbuBlQMbN28AbJmM126r5s/view),
+slides 38–41: diagnóstico y políticas con información individual (Task 1),
+comparación baseline/traceability (Task 2), análisis experimental con ANOVA
+sobre al menos tres medidas (Task 3).
 
-## 3. Medir y diagnosticar el baseline
-
-Empezar con pocas métricas que cubran las tres dimensiones:
-
-| Dimensión | KPI propuesto | Datos necesarios |
-| --- | --- | --- |
-| Effectiveness | Backlog medio y máximo, por nodo y crate type | Hoja Backorders; cantidades en RTIs |
-| Effectiveness | Fracción de demanda atendida a tiempo | Instrumentar cantidad y fecha de fulfillment por order |
-| Efficiency | Utilización del screening y RTIs lavadas/reparadas | Nuevos contadores diarios; no confundir lavado con inspección |
-| Circularity | Ciclos completados por RTI durante el horizonte | Historial/contador por RTI, con frontera de ciclo explícita |
-| Circularity | Detention time medio y percentil 95 por nodo | Corregir/validar el reloj y registrar entradas/salidas |
-
-La suma diaria de backlog tiene unidades **RTI-days**: no es el número de pedidos
-distintos incumplidos. Tampoco dividir despachos de hoy por demanda de hoy mide
-directamente on-time service, porque existen lead times y backorders anteriores.
-Los contadores de ciclos deben distinguir ciclos completos de los incompletos al
-final del horizonte. No todas estas métricas se obtienen del Excel actual.
-
-Primer resultado esperado: identificar dónde, cuándo y para qué tipo de caja se
-acumulan backorders o inmovilización, y relacionarlo con washing y screening.
-
-## 4. Probar políticas RFID con una hipótesis explícita
-
-Dos candidatos iniciales, sujetos al diagnóstico:
-
-- **Screening informado:** priorizar ULs con mayor necesidad de recuperación
-  usando estado/historial RTI-level observable. Definir cómo se agrega la
-  información individual al UL y respetar la capacidad de 20 UL/día. Distinguir
-  datos que RFID registra de condiciones físicas que requieren inspección;
-  no asumir que un tag detecta daños por sí solo.
-- **Retrieval por antigüedad:** priorizar crates o ULs con mayor detention time
-  en lugar de selección random. Medir si mejora la cola de edades o la circulación;
-  no asumir que FIFO reduce necesariamente el stock medio o los backorders.
-
-Para cada política: problema observado -> información disponible -> regla -> efecto
-esperado -> KPI -> resultado. Probar reglas por separado antes de combinarlas,
-manteniendo recursos y restricciones comparables.
-
-## 5. Comparar y preparar ANOVA
-
-Comparar los escenarios con intervalos de confianza y magnitud de mejora, además
-de discutir efectos adversos (por ejemplo, más washing para mejorar service).
-
-Diseño candidato: `scenario` (Baseline/Traceability) combinado con presión de
-demanda y/o screening capacity. Elegir niveles después del piloto; cada una de
-las tres métricas seleccionadas debe tener al menos un factor justificado.
-Estudiar interacciones con `scenario` para responder en qué condiciones cambia
-la ventaja de RFID. Si las replications se parean por seed, reflejar ese bloqueo
-en el análisis en lugar de tratarlas como observaciones independientes.
-
-Usar resultados agregados por replication como unidades de análisis, comprobar
-los supuestos del modelo estadístico y distinguir significancia estadística de
-relevancia operativa. Preparar la presentación alrededor de evidencia, explicación
-causal del modelo y recomendaciones, con las limitaciones explícitas.
-
-## Próxima sesión propuesta
-
-Revisar juntos `CLSC_Model.step()` siguiendo una caja a través del loop, acordar
-los puntos de validación anteriores e instrumentar los primeros KPIs. Después,
-ejecutar un piloto del baseline antes de decidir qué política implementar.
+El registro previo de la consigna indica presentación de 15–20 slides sin title
+ni agenda, script Python y Excel si es necesario, en ZIP `Group_XX` en WeBeep.
+Confirmar allí la fecha de entrega vigente; esta branch no fija un deadline.

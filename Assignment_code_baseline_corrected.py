@@ -272,8 +272,6 @@ class Pooler_Agent(mesa.Agent):
             del self.processing_times[ul.id]
     
     def process_rti(self, rti: RTI_Agent) -> Optional[RTI_Agent]:
-        if self.model.kpi_observer is not None:
-            self.model.kpi_observer.recovery(rti)
         if rti.broken:
                 rti.broken = False
                 rti.dirty = True
@@ -393,9 +391,6 @@ class Producer_Agent(mesa.Agent):
             
             if extracted_qty > 0:
                 for rti in extracted_rtis:
-
-                    if self.model.kpi_observer is not None:
-                        self.model.kpi_observer.dispatch(rti)
 
                     # completes one observed reuse cycle for this RTI.
                     if rti.last_pro_to_rdc_dispatch_step is not None:
@@ -656,14 +651,13 @@ class RPOS_Agent(mesa.Agent):
 # =============================================================================
 
 class CLSC_Model(mesa.Model):
-    def __init__(self, results_dir=None, run_timestamp=None, measure_kpis=False):
+    def __init__(self, results_dir=None, run_timestamp=None):
         super().__init__()
         
         self.timestamp = run_timestamp if run_timestamp else datetime.now().strftime("%Y.%m.%d_%H.%M")
         self.results_dir = results_dir if results_dir else f"run_{self.timestamp}"
         self.log_filename = os.path.join(self.results_dir, f"sim_log_{self.timestamp}.txt")
         
-        self.kpi_observer = None
         self.all_orders = []
         
         # POOLER
@@ -748,9 +742,6 @@ class CLSC_Model(mesa.Model):
 
         self.datacollector = mesa.DataCollector(model_reporters=reporters)
         self.datacollector.collect(self)
-        if measure_kpis:
-            from kpi_measurements import KPIObserver
-            self.kpi_observer = KPIObserver(self)
 
     def reset_daily_log(self):
         self.daily_log = {
@@ -778,9 +769,11 @@ class CLSC_Model(mesa.Model):
                     self.zero_stock_by_pair[key]['zero_days'] += 1
 
     def calculate_kpis(self):
-        """Calculate the five agreed baseline KPIs using days 1..SIMULATION_STEPS."""
+        """Calculate the final KPIs over all observed day-end records, excluding day 0."""
         df_wide = self.datacollector.get_model_vars_dataframe().reset_index().rename(columns={'index': 'Step'})
-        df_days = df_wide[(df_wide['Step'] >= 1) & (df_wide['Step'] <= SIMULATION_STEPS)].copy()
+        df_days = df_wide[df_wide['Step'] >= 1].copy()
+        if df_days.empty:
+            raise ValueError('At least one simulated day is required to calculate KPIs')
 
         # KPI 1 - Average inventory by warehouse/node and crate type.
         avg_inventory_rows = []
@@ -901,7 +894,7 @@ class CLSC_Model(mesa.Model):
             df_zero_stock.to_excel(writer, sheet_name='KPI_ZeroStock', index=False)
 
         print(f"\nSimulation log exported successfully: {filename}")
-        print("\nKPI SUMMARY (Days 1-365)")
+        print(f"\nKPI SUMMARY (Days 1-{self.steps})")
         print(df_kpi_summary.to_string(index=False))
     
     def step(self):
@@ -936,8 +929,6 @@ class CLSC_Model(mesa.Model):
                 
         self.record_daily_kpis()
         self.datacollector.collect(self)
-        if self.kpi_observer is not None:
-            self.kpi_observer.collect(self)
         
         
 # =============================================================================
