@@ -133,6 +133,12 @@ class RTI_Agent(mesa.Agent):
         self.dirty = False
         self.goes_to_stock_after_processing = True
         self.transported_this_step = False
+
+
+        # for KPIS
+        self.last_pro_to_rdc_dispatch_step = None
+        self.completed_cycles = 0
+        self.cycle_times = []
         
 class Pooler_Agent(mesa.Agent):
     def __init__(self, model, pool_id: str):
@@ -387,8 +393,17 @@ class Producer_Agent(mesa.Agent):
             
             if extracted_qty > 0:
                 for rti in extracted_rtis:
+
                     if self.model.kpi_observer is not None:
                         self.model.kpi_observer.dispatch(rti)
+
+                    # completes one observed reuse cycle for this RTI.
+                    if rti.last_pro_to_rdc_dispatch_step is not None:
+                        cycle_time = self.model.steps - rti.last_pro_to_rdc_dispatch_step
+                        rti.cycle_times.append(cycle_time)
+                        rti.completed_cycles += 1
+                    rti.last_pro_to_rdc_dispatch_step = self.model.steps
+                    
                     rti.is_filled = True
                     rti.product = order.product
                     rti.location = LocationType.TRANSPORT
@@ -673,6 +688,18 @@ class CLSC_Model(mesa.Model):
                 self.producers.append(p_agent)
                 self.producers_by_id[pid] = p_agent
 
+
+        #KPIs
+        self.zero_stock_observations = 0
+        self.total_compatible_stock_observations = 0
+        self.zero_stock_by_pair = {}
+        for p in self.producers:
+            for ct in p.compatible_crates:
+                self.zero_stock_by_pair[(p.producer_id, ct.name)] = {
+                    'zero_days': 0,
+                    'observations': 0
+                }
+
         # RDC
         self.rdcs = [RDC_Agent(self, RDC)]
         self.rdc_agent = self.rdcs[0]
@@ -684,6 +711,9 @@ class CLSC_Model(mesa.Model):
             rpos = RPOS_Agent(self, size_dist[i])
             self.r_pos_agents.append(rpos)
         
+        self.initial_rti_count = sum(1 for agent in self.agents if isinstance(agent, RTI_Agent))
+            
+
         self.reset_daily_log()
         
         reporters = {}
@@ -733,6 +763,88 @@ class CLSC_Model(mesa.Model):
             }
         }
 
+    def record_daily_kpis(self):
+        """Record end-of-day zero-stock observations for compatible PRO/crate pairs."""
+        for p in self.producers:
+            for ct in p.compatible_crates:
+                stock = len(p.forward_stock_pro.get(ct, []))
+                key = (p.producer_id, ct.name)
+
+                self.total_compatible_stock_observations += 1
+                self.zero_stock_by_pair[key]['observations'] += 1
+
+                if stock == 0:
+                    self.zero_stock_observations += 1
+                    self.zero_stock_by_pair[key]['zero_days'] += 1
+
+    def calculate_kpis(self):
+        """Calculate the five agreed baseline KPIs using days 1..SIMULATION_STEPS."""
+        df_wide = self.datacollector.get_model_vars_dataframe().reset_index().rename(columns={'index': 'Step'})
+        df_days = df_wide[(df_wide['Step'] >= 1) & (df_wide['Step'] <= SIMULATION_STEPS)].copy()
+
+        # KPI 1 - Average inventory by warehouse/node and crate type.
+        avg_inventory_rows = []
+        stock_cols = [c for c in df_days.columns if c.startswith('Stock|')]
+        for col in stock_cols:
+            _, warehouse, crate_type = col.split('|')
+            avg_inventory_rows.append({
+                'Warehouse': warehouse,
+                'Crate Type': crate_type,
+                'Average Inventory [RTI]': float(df_days[col].mean())
+            })
+        df_avg_inventory = pd.DataFrame(avg_inventory_rows)
+        if not df_avg_inventory.empty:
+            df_avg_inventory = df_avg_inventory.sort_values(['Warehouse', 'Crate Type'])
+
+        # KPI 2 - Average expired and pending backorders, separated by order level.
+        pool_cols = [c for c in df_days.columns if c.startswith('Backorders|POOL_')]
+        pro_cols = [c for c in df_days.columns if c.startswith('Backorders|PRO_')]
+        pool_daily = df_days[pool_cols].sum(axis=1) if pool_cols else pd.Series(0, index=df_days.index, dtype=float)
+        pro_daily = df_days[pro_cols].sum(axis=1) if pro_cols else pd.Series(0, index=df_days.index, dtype=float)
+        avg_pool_backorders = float(pool_daily.mean()) if len(pool_daily) else 0.0
+        avg_pro_backorders = float(pro_daily.mean()) if len(pro_daily) else 0.0
+
+        # KPI 3 - Zero-stock frequency across compatible producer-crate-day observations.
+        if self.total_compatible_stock_observations > 0:
+            zero_stock_frequency = 100.0 * self.zero_stock_observations / self.total_compatible_stock_observations
+        else:
+            zero_stock_frequency = None
+
+        zero_rows = []
+        for (producer, crate_type), values in sorted(self.zero_stock_by_pair.items()):
+            obs = values['observations']
+            zero_days = values['zero_days']
+            freq = 100.0 * zero_days / obs if obs else None
+            zero_rows.append({
+                'Producer': producer,
+                'Crate Type': crate_type,
+                'Zero-Stock Days': zero_days,
+                'Observed Days': obs,
+                'Zero-Stock Frequency [%]': freq
+            })
+        df_zero_stock = pd.DataFrame(zero_rows)
+
+        # KPI 4 and 5 - Turnover and average observed cycle time.
+        rtis = [agent for agent in self.agents if isinstance(agent, RTI_Agent)]
+        total_completed_cycles = sum(rti.completed_cycles for rti in rtis)
+        all_cycle_times = [ct for rti in rtis for ct in rti.cycle_times]
+
+        turnover = (total_completed_cycles / self.initial_rti_count) if self.initial_rti_count else None
+        avg_cycle_time = (sum(all_cycle_times) / len(all_cycle_times)) if all_cycle_times else None
+
+        summary_rows = [
+            {'KPI': 'Average Backorders - POOL to Producers [RTI]', 'Value': avg_pool_backorders},
+            {'KPI': 'Average Backorders - Producers to RDC [RTI]', 'Value': avg_pro_backorders},
+            {'KPI': 'Zero-Stock Frequency [%]', 'Value': zero_stock_frequency},
+            {'KPI': 'RTI Turnover [completed cycles / initial RTI]', 'Value': turnover},
+            {'KPI': 'Average Cycle Time [days / completed cycle]', 'Value': avg_cycle_time},
+            {'KPI': 'Completed Observed Cycles', 'Value': total_completed_cycles},
+            {'KPI': 'Initial RTI Fleet', 'Value': self.initial_rti_count},
+        ]
+        df_kpi_summary = pd.DataFrame(summary_rows)
+
+        return df_kpi_summary, df_avg_inventory, df_zero_stock
+    
     def export_to_excel(self):
         filename = os.path.join(self.results_dir, f"sim_log_{self.timestamp}.xlsx")
         
@@ -741,6 +853,8 @@ class CLSC_Model(mesa.Model):
         
         cols_to_melt = [c for c in df_wide.columns if c.startswith(('Stock|', 'Flow|', 'Backorders|')) or c == 'Step']
         df_long = df_wide[cols_to_melt].melt(id_vars=["Step"], var_name="Metric", value_name="Quantity")
+
+        df_kpi_summary, df_avg_inventory, df_zero_stock = self.calculate_kpis()
         
         with pd.ExcelWriter(filename, engine='openpyxl') as writer:
             
@@ -780,8 +894,15 @@ class CLSC_Model(mesa.Model):
                 df_orders = pd.DataFrame(orders_data)
                 df_orders = df_orders.sort_values(by=['Step', 'Issuer'])
                 df_orders.to_excel(writer, sheet_name='Orders', index=False)
-                
+           
+            # --- KPI SHEETS ---
+            df_kpi_summary.to_excel(writer, sheet_name='KPI_Summary', index=False)
+            df_avg_inventory.to_excel(writer, sheet_name='KPI_AvgInventory', index=False)
+            df_zero_stock.to_excel(writer, sheet_name='KPI_ZeroStock', index=False)
+
         print(f"\nSimulation log exported successfully: {filename}")
+        print("\nKPI SUMMARY (Days 1-365)")
+        print(df_kpi_summary.to_string(index=False))
     
     def step(self):
 
@@ -813,6 +934,7 @@ class CLSC_Model(mesa.Model):
             if isinstance(agent, RTI_Agent):
                 agent.transported_this_step = False
                 
+        self.record_daily_kpis()
         self.datacollector.collect(self)
         if self.kpi_observer is not None:
             self.kpi_observer.collect(self)
