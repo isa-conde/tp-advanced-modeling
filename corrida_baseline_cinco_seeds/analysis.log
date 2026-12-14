@@ -1,0 +1,119 @@
+ seed  pool_backorders  producer_backorders  zero_stock_pct  turnover  cycle_days    cycles    fleet  pool_days_with_backorders  pool_peak_backorders  pool_longest_backorder_streak  pool_final_backorders  producer_days_with_backorders  producer_peak_backorders  producer_longest_backorder_streak  producer_final_backorders  zero_observations  demand_mean_realized  total_demand  total_dispatched  screening_capacity_use_pct  screening_full_days  pool_backorders_last30  producer_backorders_last30
+  101      3560.547945            62.961644        0.252898  6.779641   41.563249 2188468.0 322800.0                        159                 27000                             87                  26400                             29                      2230                                  7                       1723                 12           6922.323288       2526648           2511268                   90.684932                  331            14173.333333                  334.466667
+  102         0.000000             0.000000        0.000000  6.771540   42.382222 2185853.0 322800.0                          0                     0                              0                      0                              0                         0                                  0                          0                  0           6918.693151       2525323           2508651                   92.054795                  336                0.000000                    0.000000
+  103     12981.917808          2543.178082        2.465753  6.810257   40.472617 2198351.0 322800.0                        264                 55600                            144                  55600                            133                     29287                                 72                      29287                117           7033.704110       2567302           2520751                   90.958904                  332            40600.000000                15449.733333
+  104      3330.958904             2.073973        0.000000  6.851248   42.051093 2211583.0 322800.0                        112                 28000                             73                      0                              1                       757                                  1                          0                  0           6982.213699       2548508           2534180                   90.684932                  331               40.000000                    0.000000
+  105         0.000000             0.000000        0.000000  6.841930   42.443335 2208575.0 322800.0                          0                     0                              0                      0                              0                         0                                  0                          0                  0           6978.594521       2547187           2531375                   95.890411                  350                0.000000                    0.000000
+
+AGGREGATE
+{
+  "replications": 5,
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105
+  ],
+  "horizon_days": 365,
+  "demand_mean": 7000,
+  "metrics": {
+    "pool_backorders": {
+      "mean": 3974.6849315068494,
+      "minimum": 0.0,
+      "maximum": 12981.917808219177,
+      "sample_sd": 5322.41433342506
+    },
+    "producer_backorders": {
+      "mean": 521.6427397260275,
+      "minimum": 0.0,
+      "maximum": 2543.178082191781,
+      "sample_sd": 1130.3945647597043
+    },
+    "zero_stock_pct": {
+      "mean": 0.5437302423603794,
+      "minimum": 0.0,
+      "maximum": 2.4657534246575343,
+      "sample_sd": 1.080009763806153
+    },
+    "turnover": {
+      "mean": 6.810923172242875,
+      "minimum": 6.771539653035935,
+      "maximum": 6.851248451053284,
+      "sample_sd": 0.035768884748917984
+    },
+    "cycle_days": {
+      "mean": 41.78250323842273,
+      "minimum": 40.47261697517821,
+      "maximum": 42.44333518218761,
+      "sample_sd": 0.811229942655895
+    }
+  },
+  "washed_backorder_type_days": 654,
+  "fraction_washed_backorders_in_pool": 1.0,
+  "fraction_shortage_type_days_with_unwashed": 1.0,
+  "fraction_shortage_type_days_with_other_washed": 1.0,
+  "mean_unwashed_same_type_on_shortage_days": 55410.091743119265,
+  "mean_other_washed_on_shortage_days": 62309.48012232416,
+  "fraction_shortage_type_days_with_rdc_remainder": 0.8547400611620795,
+  "mean_rdc_remainder_on_shortage_days": 708.256880733945,
+  "shortage_types": {
+    "TYPE_1": 360.32876712328766,
+    "TYPE_2": 32.10958904109589,
+    "TYPE_3": 337.3150684931507,
+    "TYPE_4": 3244.931506849315
+  },
+  "screening_capacity_use_pct": 92.05479452054793,
+  "total_zero_stock_observations": 129,
+  "denominator_stockout": 23725
+}
+
+POOL
+             seed   mean_washed  mean_unwashed  mean_processing  mean_washed_backorders  mean_unwashed_backorders  peak_washed_backorders  days_washed_backorders  days_without_washed  final_washed  final_unwashed
+crate_type                                                                                                                                                                                                          
+TYPE_1      103.0  25328.767123   21726.684932       774.027397              360.328767                       0.0                  4680.0                    22.8                 23.4       24320.0         23800.0
+TYPE_2      103.0  28152.109589   16547.506849      1071.232877               32.109589                       0.0                  2200.0                     5.2                  6.0       23760.0         19120.0
+TYPE_3      103.0  24002.191781   22759.890411      1056.767123              337.315068                       0.0                  4880.0                    18.8                 19.0       24960.0         20400.0
+TYPE_4      103.0  17897.753425   31120.219178       780.164384             3244.931507                       0.0                 17200.0                    84.0                 84.4       17280.0         39880.0
+
+PRODUCERS
+                      seed   mean_stock  mean_backorders  peak_backorders  days_backorders  zero_days
+producer crate_type                                                                                  
+PRO_1    TYPE_1      103.0  8637.970411         0.000000              0.0              0.0        0.0
+         TYPE_3      103.0  8765.323836         0.000000              0.0              0.0        0.0
+PRO_2    TYPE_2      103.0  8814.701918         0.000000              0.0              0.0        0.0
+         TYPE_4      103.0  7926.644384       200.170411           1972.2             16.8        8.8
+PRO_3    TYPE_3      103.0  8725.737534         0.000000              0.0              0.0        0.0
+         TYPE_4      103.0  7904.831781       110.054247           2187.6             16.0        8.4
+PRO_4    TYPE_2      103.0  8828.747945         0.000000              0.0              0.0        0.0
+         TYPE_3      103.0  8750.223014         0.000000              0.0              0.0        0.0
+PRO_5    TYPE_1      103.0  8647.356712         0.000000              0.0              0.0        0.0
+         TYPE_3      103.0  8677.226849         0.000000              0.0              0.0        0.0
+PRO_6    TYPE_2      103.0  9281.986849         0.000000              0.0              0.0        0.0
+PRO_7    TYPE_1      103.0  8558.626301         0.414795            151.4              0.2        0.0
+         TYPE_4      103.0  7996.430685       211.003288           3111.6             15.0        8.6
+
+INVENTORY
+                seed          mean  initial     final  minimum   maximum
+warehouse                                                               
+POOL_BUFFER    103.0   3682.191781      0.0    4000.0      0.0    4000.0
+POOL_UNWASHED  103.0  92154.301370  80000.0  103200.0  52440.0  140560.0
+POOL_WASHED    103.0  95380.821918  80000.0   90320.0  51960.0  131040.0
+PRO_1          103.0  17403.294247  20000.0   15897.4  10351.8   25523.6
+PRO_2          103.0  16741.346301  20000.0   13463.0   9178.6   24720.8
+PRO_3          103.0  16630.569315  20000.0   13894.0   8169.8   24668.6
+PRO_4          103.0  17578.970959  20000.0   18969.8  10888.0   25160.8
+PRO_5          103.0  17324.583562  20000.0   19506.0   9829.8   24871.2
+PRO_6          103.0   9281.986849  10000.0    8531.2   5053.6   14424.0
+PRO_7          103.0  16555.056986  20000.0   14053.6   7929.6   23995.0
+RDC_REVERSE    103.0   3214.465753  12000.0    4600.0      0.0    6400.0
+RPOS_DISPLAY   103.0   8904.510137  20800.0    8503.2   2279.0   15515.2
+RPOS_REVERSE   103.0   7947.900822      0.0    7861.8   2400.0   10287.4
+
+ORDERS
+             seed  rdc_requested  pool_requested  pool_washed_requested  washed_required_due  washed_required_fulfilled  washed_used_for_unwashed_orders  washed_recovered  washed_dispatched
+crate_type                                                                                                                                                                                   
+TYPE_1      103.0       530704.0        524040.0               258720.0             257400.0                   257400.0                          19960.0          281680.0           277360.0
+TYPE_2      103.0       734456.6        729960.0               356400.0             356400.0                   356400.0                          29720.0          389880.0           386120.0
+TYPE_3      103.0       729349.8        723360.0               364320.0             361680.0                   361680.0                          17800.0          384440.0           379480.0
+TYPE_4      103.0       548483.2        542520.0               295680.0             294360.0                   277960.0                           8760.0          284000.0           286720.0

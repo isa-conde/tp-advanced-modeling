@@ -1,0 +1,18 @@
+{
+  "scenario": "corrected_baseline",
+  "demand_mean": 7000,
+  "demand_std": 1000,
+  "days": 365,
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105
+  ],
+  "git_commit": "7b5edcac23579d03b80b2621f6f169ef7ebb5f9b",
+  "git_status_before_runs": "",
+  "python_executable": "/Users/tomas/Desktop/tp-advanced-modeling/.venv/bin/python",
+  "scope": "Baseline only; no policy changes; all days 1..365; no warm-up removal",
+  "environment_note": "Clean .venv installed from requirements.txt; pip check passes. Earlier temporary-environment runs are exploratory only and excluded from this batch."
+}

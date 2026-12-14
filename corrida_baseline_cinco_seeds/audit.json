@@ -1,0 +1,47 @@
+[
+  {
+    "seed": 101,
+    "status": "PASS",
+    "days": 365,
+    "conservation_by_type": true,
+    "excel_json_match": true,
+    "csv_reconciliation": true,
+    "due_demand_balance": true
+  },
+  {
+    "seed": 102,
+    "status": "PASS",
+    "days": 365,
+    "conservation_by_type": true,
+    "excel_json_match": true,
+    "csv_reconciliation": true,
+    "due_demand_balance": true
+  },
+  {
+    "seed": 103,
+    "status": "PASS",
+    "days": 365,
+    "conservation_by_type": true,
+    "excel_json_match": true,
+    "csv_reconciliation": true,
+    "due_demand_balance": true
+  },
+  {
+    "seed": 104,
+    "status": "PASS",
+    "days": 365,
+    "conservation_by_type": true,
+    "excel_json_match": true,
+    "csv_reconciliation": true,
+    "due_demand_balance": true
+  },
+  {
+    "seed": 105,
+    "status": "PASS",
+    "days": 365,
+    "conservation_by_type": true,
+    "excel_json_match": true,
+    "csv_reconciliation": true,
+    "due_demand_balance": true
+  }
+]

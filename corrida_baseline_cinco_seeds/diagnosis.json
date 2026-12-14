@@ -1,0 +1,61 @@
+{
+  "replications": 5,
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105
+  ],
+  "horizon_days": 365,
+  "demand_mean": 7000,
+  "metrics": {
+    "pool_backorders": {
+      "mean": 3974.6849315068494,
+      "minimum": 0.0,
+      "maximum": 12981.917808219177,
+      "sample_sd": 5322.41433342506
+    },
+    "producer_backorders": {
+      "mean": 521.6427397260275,
+      "minimum": 0.0,
+      "maximum": 2543.178082191781,
+      "sample_sd": 1130.3945647597043
+    },
+    "zero_stock_pct": {
+      "mean": 0.5437302423603794,
+      "minimum": 0.0,
+      "maximum": 2.4657534246575343,
+      "sample_sd": 1.080009763806153
+    },
+    "turnover": {
+      "mean": 6.810923172242875,
+      "minimum": 6.771539653035935,
+      "maximum": 6.851248451053284,
+      "sample_sd": 0.035768884748917984
+    },
+    "cycle_days": {
+      "mean": 41.78250323842273,
+      "minimum": 40.47261697517821,
+      "maximum": 42.44333518218761,
+      "sample_sd": 0.811229942655895
+    }
+  },
+  "washed_backorder_type_days": 654,
+  "fraction_washed_backorders_in_pool": 1.0,
+  "fraction_shortage_type_days_with_unwashed": 1.0,
+  "fraction_shortage_type_days_with_other_washed": 1.0,
+  "mean_unwashed_same_type_on_shortage_days": 55410.091743119265,
+  "mean_other_washed_on_shortage_days": 62309.48012232416,
+  "fraction_shortage_type_days_with_rdc_remainder": 0.8547400611620795,
+  "mean_rdc_remainder_on_shortage_days": 708.256880733945,
+  "shortage_types": {
+    "TYPE_1": 360.32876712328766,
+    "TYPE_2": 32.10958904109589,
+    "TYPE_3": 337.3150684931507,
+    "TYPE_4": 3244.931506849315
+  },
+  "screening_capacity_use_pct": 92.05479452054793,
+  "total_zero_stock_observations": 129,
+  "denominator_stockout": 23725
+}

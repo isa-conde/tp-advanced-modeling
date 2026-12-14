@@ -1,0 +1,35 @@
+Day 30/365
+Day 60/365
+Day 90/365
+Day 120/365
+Day 150/365
+Day 180/365
+Day 210/365
+Day 240/365
+Day 270/365
+Day 300/365
+Day 330/365
+Day 360/365
+Day 365/365
+
+Simulation log exported successfully: /Users/tomas/Desktop/tp-advanced-modeling/results/baseline_7000_20261214/seed_101/20261214T154502_282817Z_69a40a46/sim_log_20261214T154502_282817Z_69a40a46.xlsx
+
+KPI SUMMARY (Days 1-365)
+                                          KPI        Value
+ Average Backorders - POOL to Producers [RTI] 3.560548e+03
+  Average Backorders - Producers to RDC [RTI] 6.296164e+01
+                     Zero-Stock Frequency [%] 2.528978e-01
+RTI Turnover [completed cycles / initial RTI] 6.779641e+00
+  Average Cycle Time [days / completed cycle] 4.156325e+01
+                    Completed Observed Cycles 2.188468e+06
+                            Initial RTI Fleet 3.228000e+05
+{
+  "Average Backorders - POOL to Producers [RTI]": 3560.5479452054797,
+  "Average Backorders - Producers to RDC [RTI]": 62.961643835616435,
+  "Zero-Stock Frequency [%]": 0.2528977871443625,
+  "RTI Turnover [completed cycles / initial RTI]": 6.779640644361834,
+  "Average Cycle Time [days / completed cycle]": 41.563249268438014,
+  "Completed Observed Cycles": 2188468.0,
+  "Initial RTI Fleet": 322800.0
+}
+Results: /Users/tomas/Desktop/tp-advanced-modeling/results/baseline_7000_20261214/seed_101/20261214T154502_282817Z_69a40a46

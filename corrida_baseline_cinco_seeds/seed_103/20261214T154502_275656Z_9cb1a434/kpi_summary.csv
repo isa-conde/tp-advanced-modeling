@@ -1,0 +1,8 @@
+KPI,Value
+Average Backorders - POOL to Producers [RTI],12981.917808219177
+Average Backorders - Producers to RDC [RTI],2543.178082191781
+Zero-Stock Frequency [%],2.4657534246575343
+RTI Turnover [completed cycles / initial RTI],6.8102571251548945
+Average Cycle Time [days / completed cycle],40.47261697517821
+Completed Observed Cycles,2198351.0
+Initial RTI Fleet,322800.0
