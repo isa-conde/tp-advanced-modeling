@@ -179,7 +179,7 @@ class Pooler_Agent(mesa.Agent):
         
         if total_available >= quantity_uls:
             if primary_available >= quantity_uls:
-                selected_uls = random.sample(primary_stock, quantity_uls)
+                selected_uls = self.model.operations_rng.sample(primary_stock, quantity_uls)
                 for ul in selected_uls:
                     primary_stock.remove(ul)
             else:
@@ -187,7 +187,7 @@ class Pooler_Agent(mesa.Agent):
                 primary_stock.clear()
                 
                 needed = quantity_uls - primary_available
-                selected_secondary = random.sample(secondary_stock, needed)
+                selected_secondary = self.model.operations_rng.sample(secondary_stock, needed)
                 for ul in selected_secondary:
                     secondary_stock.remove(ul)
                     
@@ -243,7 +243,7 @@ class Pooler_Agent(mesa.Agent):
     def screen_uls(self, uls: List[UnitLoad], current_step: int):
 
         num_uls_to_screen = min(len(uls), POOL_SCREENING_CAPACITY)
-        uls_to_screen = random.sample(uls, num_uls_to_screen) if num_uls_to_screen > 0 else []
+        uls_to_screen = self.model.screening_rng.sample(uls, num_uls_to_screen) if num_uls_to_screen > 0 else []
         uls_to_bypass = [ul for ul in uls if ul not in uls_to_screen]
                 
         for ul in uls_to_screen:
@@ -282,7 +282,7 @@ class Pooler_Agent(mesa.Agent):
                 
     def evaluate_rti_condition(self, rti: RTI_Agent, current_step: int):
         
-        if random.random() < RTI_BREAKAGE_RATE:
+        if self.model.condition_rng.random() < RTI_BREAKAGE_RATE:
             rti.broken = True
             
         if not rti.dirty:
@@ -316,6 +316,7 @@ class Producer_Agent(mesa.Agent):
         self.compatible_crates = set(self.product.compatible_crates)
         self.order_book: List[OrderLine] = []
         self.on_order_from_pool = {ct: 0 for ct in CrateType}
+        self.replenishment_order_count = {ct: 0 for ct in CrateType}
         
         self.forward_stock_pro = {
             ct: [RTI_Agent(self.model, ct, washed=False, location=LocationType.PRO, is_filled=False) for _ in range(INIT_PRO_UL * UL_SIZE)] if ct in self.compatible_crates else []
@@ -335,7 +336,11 @@ class Producer_Agent(mesa.Agent):
                 
                 self.on_order_from_pool[ct] += rtis_ordered
                 
-                requires_washing_this_time = random.random() < WASHING_REQUIREMENT_RATE
+                sequence = self.replenishment_order_count[ct]
+                requires_washing_this_time = self.model.washing_required(
+                    self.producer_id, ct, sequence
+                )
+                self.replenishment_order_count[ct] += 1
                 
                 order = OrderLine(
                     issuer=self.producer_id,
@@ -375,7 +380,7 @@ class Producer_Agent(mesa.Agent):
             return []
         
         qty_to_sample = min(quantity, available_qty)
-        rtis_to_send = random.sample(available, qty_to_sample)
+        rtis_to_send = self.model.operations_rng.sample(available, qty_to_sample)
         
         for rti in rtis_to_send:
             available.remove(rti)
@@ -437,7 +442,7 @@ class RDC_Agent(mesa.Agent):
                     rtis=[
                         RTI_Agent(
                             self.model, ct, washed=False, location=LocationType.R_DC, is_filled=False, 
-                            product=random.choice(comp_prods[ct]) if comp_prods[ct] else None
+                            product=self.model.initial_rng.choice(comp_prods[ct]) if comp_prods[ct] else None
                         ) for _ in range(UL_SIZE)
                     ]
                 ) for _ in range(INIT_RDC_UL)
@@ -445,14 +450,43 @@ class RDC_Agent(mesa.Agent):
             for ct in CrateType
         }
         
+    def select_order_crate_type(self, producer, planned_crate_type, quantity):
+        """Return the planned type; policy subclasses may coordinate this choice."""
+        return planned_crate_type
+
     def generate_orders(self):
-        total_demand = max(0, int(random.gauss(RDC_DAILY_DEMAND_MEAN, RDC_DAILY_DEMAND_STD)))
+        if self.model.external_demand_plan is not None:
+            for planned in self.model.external_demand_plan.get(self.model.steps, []):
+                target_producer = self.model.producers_by_id[planned['producer_id']]
+                product = target_producer.product
+                planned_type = CrateType[planned['crate_type']]
+                crate_type = self.select_order_crate_type(
+                    target_producer, planned_type, planned['quantity']
+                )
+                order = OrderLine(
+                    issuer=self.rdc_id,
+                    supplier=target_producer.producer_id,
+                    order_id=str(uuid.uuid4()),
+                    product=product,
+                    crate_type=crate_type,
+                    quantity=planned['quantity'],
+                    uom='RTI',
+                    lead_time=planned['lead_time'],
+                    creation_step=self.model.steps
+                )
+                self.model.all_orders.append(copy.copy(order))
+                target_producer.receive_orders(order)
+            return
+
+        total_demand = max(0, int(self.model.demand_rng.gauss(
+            RDC_DAILY_DEMAND_MEAN, RDC_DAILY_DEMAND_STD
+        )))
         if total_demand == 0:
             return
 
         remaining_demand = total_demand
         while remaining_demand > 0:
-            qty_to_request = min(remaining_demand, random.randint(500, 1000))
+            qty_to_request = min(remaining_demand, self.model.demand_rng.randint(500, 1000))
             
             potential_remainder = remaining_demand - qty_to_request
             if 0 < potential_remainder < 100:
@@ -460,10 +494,13 @@ class RDC_Agent(mesa.Agent):
 
             remaining_demand -= qty_to_request
 
-            target_producer = random.choice(self.model.producers)
+            target_producer = self.model.demand_rng.choice(self.model.producers)
             product = target_producer.product
-            crate_type = random.choice(product.compatible_crates)
-            lead_time = random.randint(1, 3)
+            planned_type = self.model.demand_rng.choice(product.compatible_crates)
+            crate_type = self.select_order_crate_type(
+                target_producer, planned_type, qty_to_request
+            )
+            lead_time = self.model.demand_rng.randint(1, 3)
 
             order = OrderLine(
                 issuer=self.rdc_id,
@@ -531,7 +568,7 @@ class RDC_Agent(mesa.Agent):
         for rti in rtis:
             self.model.daily_log['movements']['rdc_to_pos'][rti.crate_type] += 1
         
-        random.shuffle(rtis)
+        self.model.operations_rng.shuffle(rtis)
         allocation = self.allocate_rtis(rtis)
         
         for rpos, rti_list in allocation.items():
@@ -556,7 +593,7 @@ class RDC_Agent(mesa.Agent):
         if num_trucks == 0:
             return
             
-        random.shuffle(all_available_uls)
+        self.model.operations_rng.shuffle(all_available_uls)
         uls_to_ship = all_available_uls[:num_trucks * TRUCK_CAPACITY]
         
         for ul in uls_to_ship:
@@ -610,7 +647,7 @@ class RPOS_Agent(mesa.Agent):
         
         for ct in CrateType:
             available_rtis = self.reverse_stock_rpos[ct]
-            random.shuffle(available_rtis)
+            self.model.operations_rng.shuffle(available_rtis)
             num_full_uls = len(available_rtis) // UL_SIZE
             
             for _ in range(num_full_uls):
@@ -651,8 +688,23 @@ class RPOS_Agent(mesa.Agent):
 # =============================================================================
 
 class CLSC_Model(mesa.Model):
-    def __init__(self, results_dir=None, run_timestamp=None):
+    def __init__(self, results_dir=None, run_timestamp=None, *,
+                 pooler_cls=None, rdc_cls=None, external_demand_plan=None,
+                 rng_streams=None, washing_requirement_fn=None,
+                 policy_name='corrected_baseline'):
         super().__init__()
+
+        streams = rng_streams or {}
+        self.initial_rng = streams.get('initial', random)
+        self.demand_rng = streams.get('demand', random)
+        self.wash_rng = streams.get('wash', random)
+        self.condition_rng = streams.get('condition', random)
+        self.screening_rng = streams.get('screening', random)
+        self.operations_rng = streams.get('operations', random)
+        self.policy_rng = streams.get('policy', random)
+        self.external_demand_plan = external_demand_plan
+        self.washing_requirement_fn = washing_requirement_fn
+        self.policy_name = policy_name
         
         self.timestamp = run_timestamp if run_timestamp else datetime.now().strftime("%Y.%m.%d_%H.%M")
         self.results_dir = results_dir if results_dir else f"run_{self.timestamp}"
@@ -661,7 +713,8 @@ class CLSC_Model(mesa.Model):
         self.all_orders = []
         
         # POOLER
-        self.pools = [Pooler_Agent(self, POOLER)]
+        pooler_type = pooler_cls or Pooler_Agent
+        self.pools = [pooler_type(self, POOLER)]
         self.pool_agent = self.pools[0]
         
         # PRODUCERS
@@ -695,7 +748,8 @@ class CLSC_Model(mesa.Model):
                 }
 
         # RDC
-        self.rdcs = [RDC_Agent(self, RDC)]
+        rdc_type = rdc_cls or RDC_Agent
+        self.rdcs = [rdc_type(self, RDC)]
         self.rdc_agent = self.rdcs[0]
         
         # RPOS
@@ -742,6 +796,12 @@ class CLSC_Model(mesa.Model):
 
         self.datacollector = mesa.DataCollector(model_reporters=reporters)
         self.datacollector.collect(self)
+
+    def washing_required(self, producer_id, crate_type, sequence):
+        """Draw or retrieve the replenishment washing requirement."""
+        if self.washing_requirement_fn is not None:
+            return self.washing_requirement_fn(producer_id, crate_type, sequence)
+        return self.wash_rng.random() < WASHING_REQUIREMENT_RATE
 
     def reset_daily_log(self):
         self.daily_log = {

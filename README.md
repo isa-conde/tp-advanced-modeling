@@ -112,3 +112,10 @@ El [Excel de referencia de Luana](kpis_baseline/sim_log_2026.12.14_16.01.xlsx)
 se conserva en Git. Las pruebas se ejecutan con el comando `unittest` indicado
 arriba. Esta branch contiene el baseline y sus KPIs; los scripts de políticas y
 los experimentos mencionados en el PDF no están incluidos en este checkout.
+
+## Experimentos de políticas
+
+Las políticas reconstruidas sobre el baseline y los KPIs finales se documentan
+en [POLICY_EXPERIMENTS.md](POLICY_EXPERIMENTS.md). Cada escenario tiene un
+archivo ejecutable separado. El lote principal usa demanda externa común,
+seeds 101-110 y guarda resultados compactos por réplica en `policy_results/`.
