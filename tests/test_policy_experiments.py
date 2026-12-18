@@ -5,6 +5,7 @@ import unittest
 from unittest.mock import patch
 
 import Assignment_code_baseline_corrected as b
+from Assignment_policy_G import GlobalSelectionPooler
 from policy_experiments.core import (
     AggregateAdaptivePooler,
     CoordinatedRDC,
@@ -109,6 +110,28 @@ class PolicyExperimentTests(unittest.TestCase):
             producer, first, quantity=2
         )
         self.assertIs(selected, second)
+
+    def test_g_can_select_stored_dirty_over_incoming_clean(self):
+        with patch.object(b, "POOL_SCREENING_CAPACITY", 1):
+            model = self.model(pooler_cls=GlobalSelectionPooler)
+            pool = model.pool_agent
+            for stock in pool.unwashed_stock_pool.values():
+                stock.clear()
+            crate_type = b.CrateType.TYPE_1
+            stored_dirty = self.unit_load(
+                model, crate_type, dirty=True
+            )
+            incoming_clean = self.unit_load(
+                model, crate_type, dirty=False
+            )
+            pool.unwashed_stock_pool[crate_type].append(stored_dirty)
+            model.condition_rng = random.Random(999)
+            pool.receive_uls([incoming_clean])
+            pool.screen_global_candidates()
+            self.assertIn(stored_dirty, pool.processing_buffer)
+            self.assertIn(
+                incoming_clean, pool.unwashed_stock_pool[crate_type]
+            )
 
 
 if __name__ == "__main__":

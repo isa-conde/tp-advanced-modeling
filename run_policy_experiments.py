@@ -21,6 +21,7 @@ SCENARIO_MODULES = {
     "r_idle_recovery": "Assignment_policy_R",
     "ar_adaptive_recovery": "Assignment_policy_AR",
     "d_coordination": "Assignment_policy_D",
+    "g_global_selection": "Assignment_policy_G",
 }
 
 
@@ -105,7 +106,22 @@ def main():
         "failures": failures,
     }
     args.output.mkdir(parents=True, exist_ok=True)
-    (args.output / "batch_manifest.json").write_text(
+    manifest_path = args.output / "batch_manifest.json"
+    if manifest_path.exists():
+        existing = json.loads(manifest_path.read_text(encoding="utf-8"))
+        for field in ("days", "demand_mean", "demand_std"):
+            if existing[field] != manifest[field]:
+                raise ValueError(
+                    f"Existing batch has a different {field}"
+                )
+        manifest["seeds"] = sorted(set(existing["seeds"]) | set(seeds))
+        manifest["scenarios"] = list(dict.fromkeys(
+            [*existing["scenarios"], *scenario_names]
+        ))
+        manifest["failures"] = [
+            *existing.get("failures", []), *failures
+        ]
+    manifest_path.write_text(
         json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
     )
     if failures:

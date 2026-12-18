@@ -23,6 +23,7 @@ procesos aleatorios usan streams separados.
 | R | `Assignment_policy_R.py` | Screening aleatorio entrante y uso de capacidad ociosa sobre stock sin lavar acumulado. |
 | A+R | `Assignment_policy_AR.py` | A con RFID más recuperación mediante capacidad ociosa. |
 | D | `Assignment_policy_D.py` | Elección coordinada del tipo compatible al crear el pedido del RDC. |
+| G | `Assignment_policy_G.py` | Los 20 slots diarios se eligen entre ULs entrantes y stock sin lavar almacenado. |
 
 A0 es un control necesario: `A0 vs. baseline` mide el valor de coordinar por
 tipo y `A vs. A0` aísla el aporte marginal de la condición individual RFID.
@@ -30,6 +31,10 @@ tipo y `A vs. A0` aísla el aporte marginal de la condición individual RFID.
 R no aumenta la capacidad nominal diaria. Cuando llegan 20 o más ULs, las
 políticas R y A+R no recuperan stock acumulado. Solo usan los slots que habrían
 quedado libres.
+
+G tampoco aumenta la capacidad: procesa como máximo 20 ULs por día, pero permite
+que el stock almacenado compita con las llegadas incluso cuando llegan camiones.
+Prioriza escasez por tipo y usa la condición individual como desempate.
 
 ## Prioridad de evaluación
 
