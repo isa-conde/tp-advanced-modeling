@@ -19,6 +19,34 @@ class GlobalSelectionPooler(PolicyPoolerBase):
         diagnostics.setdefault("screened_storage_ul", 0)
         diagnostics.setdefault("storage_selection_days", 0)
 
+    def _adaptive_select(self, candidates, quantity, use_condition):
+        """Equivalent adaptive choice with condition shares cached per UL.
+
+        Global selection evaluates a much larger candidate set than A. The
+        shared implementation intentionally favors clarity, but would recount
+        200 individual RTIs for every candidate and every one of the 20 slots.
+        Caching the immutable daily share preserves the exact priority rule.
+        """
+        remaining = list(candidates)
+        selected = []
+        open_washed, virtual_available = self._scarcity_inputs()
+        condition_share = {
+            ul.id: self._condition_share(ul) if use_condition else 0.0
+            for ul in remaining
+        }
+        while remaining and len(selected) < quantity:
+            def priority(ul):
+                ct = ul.crate_type
+                scarcity = ((open_washed[ct] + b.TRUCK_CAPACITY)
+                            / (virtual_available[ct] + 1))
+                return scarcity, condition_share[ul.id]
+
+            chosen = max(remaining, key=priority)
+            remaining.remove(chosen)
+            selected.append(chosen)
+            virtual_available[chosen.crate_type] += 1
+        return selected
+
     def receive_uls(self, uls):
         current_step = self.model.steps
         for ul in uls:
