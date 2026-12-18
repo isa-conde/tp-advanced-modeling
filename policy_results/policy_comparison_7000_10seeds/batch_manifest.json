@@ -17,7 +17,8 @@
     "a_rfid",
     "r_idle_recovery",
     "ar_adaptive_recovery",
-    "d_coordination"
+    "d_coordination",
+    "g_global_selection"
   ],
   "days": 365,
   "demand_mean": 7000,

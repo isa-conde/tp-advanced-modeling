@@ -1,0 +1,5 @@
+comparison,metric,mean_delta,ci95_low,ci95_high,wins,ties,losses,preferred_direction
+a_rfid_minus_a0,pool_backorders,-11.452055,-29.354168,6.450059,2,8,0,lower
+a_rfid_minus_a0,cycle_days,-0.031192,-0.168382,0.105997,4,0,6,lower
+g_minus_ar,turnover,0.000054,-0.000145,0.000252,2,5,3,higher
+g_minus_ar,cycle_days,-0.175653,-0.269305,-0.082001,9,0,1,lower
