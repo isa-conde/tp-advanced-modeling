@@ -1,0 +1,27 @@
+{
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+  ],
+  "scenarios": [
+    "baseline",
+    "a0_aggregate",
+    "a_rfid",
+    "r_idle_recovery",
+    "ar_adaptive_recovery",
+    "d_coordination"
+  ],
+  "days": 365,
+  "demand_mean": 7000,
+  "demand_std": 1000,
+  "workers": 3,
+  "failures": []
+}
