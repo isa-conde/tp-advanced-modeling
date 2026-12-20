@@ -89,3 +89,25 @@ cientos de megabytes. Las corridas de diagnóstico pueden escribirse bajo
 Las pruebas cubren el baseline, los KPIs finales, el plan de demanda común y
 las decisiones principales de A0, A, R y D.
 
+## Task 2: Baseline vs. Policy G
+
+La comparación final provisional usa 30 pares de réplicas, seeds 101-130, y
+mantiene el horizonte, la demanda externa y los cinco KPIs de Task 1. Se ejecuta
+solo Baseline y G para responder cuánto valor genera la policy elegida:
+
+```powershell
+.venv/Scripts/python.exe run_policy_experiments.py `
+  --scenarios baseline,g_global_selection `
+  --seeds 101:130 --days 365 --demand-mean 7000 --demand-std 1000 `
+  --workers 3 --output policy_results/task2_policy_g_7000_30seeds
+
+.venv/Scripts/python.exe analyze_task2.py `
+  --output policy_results/task2_policy_g_7000_30seeds
+```
+
+`analyze_task2.py` audita el pareo y la conservación de inventario, y genera
+medias, desvíos, intervalos t del 95%, diferencias pareadas, cambios
+porcentuales, conteos de pares y un informe en español listo para usar como base
+de la presentación. La selección de G queda sujeta a confirmar el supuesto de
+acceso diario del Pooler al depósito.
+
