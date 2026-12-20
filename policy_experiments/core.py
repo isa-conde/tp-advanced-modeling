@@ -344,13 +344,28 @@ def _git_commit():
 
 def run_scenario(scenario: Scenario, seed: int, days: int,
                  demand_mean: int, demand_std: int, output: Path,
-                 force: bool = False):
+                 force: bool = False,
+                 screening_capacity: Optional[int] = None):
     """Run and save one compact, auditable replication."""
+    if screening_capacity is None:
+        screening_capacity = b.POOL_SCREENING_CAPACITY
+    if screening_capacity <= 0:
+        raise ValueError("screening_capacity must be positive")
+    b.POOL_SCREENING_CAPACITY = screening_capacity
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     result_path = output / scenario.name / f"seed_{seed}.json"
     if result_path.exists() and not force:
-        return json.loads(result_path.read_text(encoding="utf-8"))
+        existing = json.loads(result_path.read_text(encoding="utf-8"))
+        existing_capacity = existing["metadata"].get(
+            "screening_capacity_ul_per_day"
+        )
+        if existing_capacity not in (None, screening_capacity):
+            raise ValueError(
+                f"Existing result has screening capacity "
+                f"{existing_capacity}, requested {screening_capacity}"
+            )
+        return existing
     result_path.parent.mkdir(parents=True, exist_ok=True)
 
     model, plan = build_model(
@@ -431,6 +446,7 @@ def run_scenario(scenario: Scenario, seed: int, days: int,
             "horizon_days": days,
             "demand_mean": demand_mean,
             "demand_std": demand_std,
+            "screening_capacity_ul_per_day": screening_capacity,
             "demand_plan_sha256": demand_plan_hash(plan),
             "git_commit": _git_commit(),
             "created_utc": datetime.now(timezone.utc).isoformat(),
@@ -470,6 +486,10 @@ def flatten_result(result):
     row = {
         "scenario": result["metadata"]["scenario"],
         "seed": result["metadata"]["seed"],
+        "demand_mean": result["metadata"]["demand_mean"],
+        "screening_capacity_ul_per_day": result["metadata"].get(
+            "screening_capacity_ul_per_day", b.POOL_SCREENING_CAPACITY
+        ),
         "demand_plan_sha256":
             result["metadata"]["demand_plan_sha256"],
     }
@@ -569,6 +589,8 @@ def scenario_cli(scenario: Scenario):
                         default=b.RDC_DAILY_DEMAND_MEAN)
     parser.add_argument("--demand-std", type=int,
                         default=b.RDC_DAILY_DEMAND_STD)
+    parser.add_argument("--screening-capacity", type=int,
+                        default=b.POOL_SCREENING_CAPACITY)
     parser.add_argument(
         "--output", type=Path,
         default=Path("results/policy_experiments/single"),
@@ -578,6 +600,7 @@ def scenario_cli(scenario: Scenario):
     result = run_scenario(
         scenario, args.seed, args.days, args.demand_mean,
         args.demand_std, args.output, args.force,
+        args.screening_capacity,
     )
     print(json.dumps(result["kpis"], indent=2))
 

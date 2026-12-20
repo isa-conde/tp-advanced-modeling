@@ -13,6 +13,8 @@ from policy_experiments.core import (
     RFIDAdaptivePooler,
     demand_plan_hash,
     generate_demand_plan,
+    run_scenario,
+    Scenario,
 )
 from test_baseline_corrections import SMALL_MODEL
 
@@ -132,6 +134,25 @@ class PolicyExperimentTests(unittest.TestCase):
             self.assertIn(
                 incoming_clean, pool.unwashed_stock_pool[crate_type]
             )
+
+    def test_run_scenario_records_requested_screening_capacity(self):
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as directory:
+            result = run_scenario(
+                Scenario(name="capacity_test", description="test"),
+                seed=101,
+                days=1,
+                demand_mean=0,
+                demand_std=0,
+                output=Path(directory),
+                screening_capacity=3,
+            )
+        self.assertEqual(
+            result["metadata"]["screening_capacity_ul_per_day"], 3
+        )
+        self.assertEqual(b.POOL_SCREENING_CAPACITY, 3)
 
 
 if __name__ == "__main__":

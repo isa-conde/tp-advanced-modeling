@@ -32,11 +32,12 @@ def parse_seeds(value):
     return [int(part) for part in value.split(",") if part.strip()]
 
 
-def worker(module_name, seed, days, demand_mean, demand_std, output, force):
+def worker(module_name, seed, days, demand_mean, demand_std,
+           screening_capacity, output, force):
     scenario = load_scenario(module_name)
     return run_scenario(
         scenario, seed, days, demand_mean, demand_std,
-        Path(output), force,
+        Path(output), force, screening_capacity,
     )
 
 
@@ -51,6 +52,7 @@ def main():
     parser.add_argument("--days", type=int, default=365)
     parser.add_argument("--demand-mean", type=int, default=7000)
     parser.add_argument("--demand-std", type=int, default=1000)
+    parser.add_argument("--screening-capacity", type=int, default=20)
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument(
         "--output", type=Path,
@@ -78,7 +80,8 @@ def main():
         futures = {
             executor.submit(
                 worker, module, seed, args.days, args.demand_mean,
-                args.demand_std, str(args.output), args.force,
+                args.demand_std, args.screening_capacity,
+                str(args.output), args.force,
             ): (module, seed)
             for module, seed in tasks
         }
@@ -102,6 +105,7 @@ def main():
         "days": args.days,
         "demand_mean": args.demand_mean,
         "demand_std": args.demand_std,
+        "screening_capacity_ul_per_day": args.screening_capacity,
         "workers": args.workers,
         "failures": failures,
     }
@@ -109,8 +113,11 @@ def main():
     manifest_path = args.output / "batch_manifest.json"
     if manifest_path.exists():
         existing = json.loads(manifest_path.read_text(encoding="utf-8"))
-        for field in ("days", "demand_mean", "demand_std"):
-            if existing[field] != manifest[field]:
+        for field in (
+            "days", "demand_mean", "demand_std",
+            "screening_capacity_ul_per_day",
+        ):
+            if existing.get(field, manifest[field]) != manifest[field]:
                 raise ValueError(
                     f"Existing batch has a different {field}"
                 )
