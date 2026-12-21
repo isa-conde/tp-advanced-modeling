@@ -1,0 +1,400 @@
+{
+  "metadata": {
+    "scenario": "baseline",
+    "description": "Final corrected baseline with random incoming screening.",
+    "seed": 108,
+    "horizon_days": 365,
+    "demand_mean": 5000,
+    "demand_std": 1000,
+    "screening_capacity_ul_per_day": 15,
+    "demand_plan_sha256": "288427cf7619a6da3f43a48146e0a1cc59f5dabf63c314368ab3cf67385abd48",
+    "git_commit": "6f6c8d1895bd1be39fbddfa90b5b727a012db7d4",
+    "created_utc": "2026-12-20T21:19:43.878134+00:00",
+    "source_sha256": {
+      "Assignment_code_baseline_corrected.py": "1d37b70cdfa47f529cb21aa608bd37e1bffb11b79ca815bfd87bf2e487614df8",
+      "policy_experiments/core.py": "2771edcc8607e18c93cb074dacf3e8d6db193d1fc000d37f54a926a89d591461",
+      "Assignment_policy_baseline_experiment.py": "a2e0b7b87d1a556108ea0ffed3b7163f0563620db8febd33f36b4ba7aca24a2b"
+    }
+  },
+  "kpis": {
+    "Average Backorders - POOL to Producers [RTI]": 6402.739726027397,
+    "Average Backorders - Producers to RDC [RTI]": 509.4986301369863,
+    "Zero-Stock Frequency [%]": 1.0748155953635405,
+    "RTI Turnover [completed cycles / initial RTI]": 4.527791201982652,
+    "Average Cycle Time [days / completed cycle]": 54.143829482112054,
+    "Completed Observed Cycles": 1461571.0,
+    "Initial RTI Fleet": 322800.0
+  },
+  "average_inventory": [
+    {
+      "Warehouse": "POOL_BUFFER",
+      "Crate Type": "TYPE_1",
+      "Average Inventory [RTI]": 461.9178082192
+    },
+    {
+      "Warehouse": "POOL_BUFFER",
+      "Crate Type": "TYPE_2",
+      "Average Inventory [RTI]": 622.4657534247
+    },
+    {
+      "Warehouse": "POOL_BUFFER",
+      "Crate Type": "TYPE_3",
+      "Average Inventory [RTI]": 662.4657534247
+    },
+    {
+      "Warehouse": "POOL_BUFFER",
+      "Crate Type": "TYPE_4",
+      "Average Inventory [RTI]": 447.6712328767
+    },
+    {
+      "Warehouse": "POOL_UNWASHED",
+      "Crate Type": "TYPE_1",
+      "Average Inventory [RTI]": 8123.8356164384
+    },
+    {
+      "Warehouse": "POOL_UNWASHED",
+      "Crate Type": "TYPE_2",
+      "Average Inventory [RTI]": 20932.0547945205
+    },
+    {
+      "Warehouse": "POOL_UNWASHED",
+      "Crate Type": "TYPE_3",
+      "Average Inventory [RTI]": 44231.7808219178
+    },
+    {
+      "Warehouse": "POOL_UNWASHED",
+      "Crate Type": "TYPE_4",
+      "Average Inventory [RTI]": 17914.5205479452
+    },
+    {
+      "Warehouse": "POOL_WASHED",
+      "Crate Type": "TYPE_1",
+      "Average Inventory [RTI]": 39672.3287671233
+    },
+    {
+      "Warehouse": "POOL_WASHED",
+      "Crate Type": "TYPE_2",
+      "Average Inventory [RTI]": 25699.7260273973
+    },
+    {
+      "Warehouse": "POOL_WASHED",
+      "Crate Type": "TYPE_3",
+      "Average Inventory [RTI]": 9434.5205479452
+    },
+    {
+      "Warehouse": "POOL_WASHED",
+      "Crate Type": "TYPE_4",
+      "Average Inventory [RTI]": 30042.1917808219
+    },
+    {
+      "Warehouse": "PRO_1",
+      "Crate Type": "TYPE_1",
+      "Average Inventory [RTI]": 8484.1342465753
+    },
+    {
+      "Warehouse": "PRO_1",
+      "Crate Type": "TYPE_2",
+      "Average Inventory [RTI]": 0.0
+    },
+    {
+      "Warehouse": "PRO_1",
+      "Crate Type": "TYPE_3",
+      "Average Inventory [RTI]": 7441.1479452055
+    },
+    {
+      "Warehouse": "PRO_1",
+      "Crate Type": "TYPE_4",
+      "Average Inventory [RTI]": 0.0
+    },
+    {
+      "Warehouse": "PRO_2",
+      "Crate Type": "TYPE_1",
+      "Average Inventory [RTI]": 0.0
+    },
+    {
+      "Warehouse": "PRO_2",
+      "Crate Type": "TYPE_2",
+      "Average Inventory [RTI]": 8608.6410958904
+    },
+    {
+      "Warehouse": "PRO_2",
+      "Crate Type": "TYPE_3",
+      "Average Inventory [RTI]": 0.0
+    },
+    {
+      "Warehouse": "PRO_2",
+      "Crate Type": "TYPE_4",
+      "Average Inventory [RTI]": 8862.797260274
+    },
+    {
+      "Warehouse": "PRO_3",
+      "Crate Type": "TYPE_1",
+      "Average Inventory [RTI]": 0.0
+    },
+    {
+      "Warehouse": "PRO_3",
+      "Crate Type": "TYPE_2",
+      "Average Inventory [RTI]": 0.0
+    },
+    {
+      "Warehouse": "PRO_3",
+      "Crate Type": "TYPE_3",
+      "Average Inventory [RTI]": 7338.1123287671
+    },
+    {
+      "Warehouse": "PRO_3",
+      "Crate Type": "TYPE_4",
+      "Average Inventory [RTI]": 8698.7369863014
+    },
+    {
+      "Warehouse": "PRO_4",
+      "Crate Type": "TYPE_1",
+      "Average Inventory [RTI]": 0.0
+    },
+    {
+      "Warehouse": "PRO_4",
+      "Crate Type": "TYPE_2",
+      "Average Inventory [RTI]": 8647.6191780822
+    },
+    {
+      "Warehouse": "PRO_4",
+      "Crate Type": "TYPE_3",
+      "Average Inventory [RTI]": 7492.397260274
+    },
+    {
+      "Warehouse": "PRO_4",
+      "Crate Type": "TYPE_4",
+      "Average Inventory [RTI]": 0.0
+    },
+    {
+      "Warehouse": "PRO_5",
+      "Crate Type": "TYPE_1",
+      "Average Inventory [RTI]": 8487.4273972603
+    },
+    {
+      "Warehouse": "PRO_5",
+      "Crate Type": "TYPE_2",
+      "Average Inventory [RTI]": 0.0
+    },
+    {
+      "Warehouse": "PRO_5",
+      "Crate Type": "TYPE_3",
+      "Average Inventory [RTI]": 6700.0876712329
+    },
+    {
+      "Warehouse": "PRO_5",
+      "Crate Type": "TYPE_4",
+      "Average Inventory [RTI]": 0.0
+    },
+    {
+      "Warehouse": "PRO_6",
+      "Crate Type": "TYPE_1",
+      "Average Inventory [RTI]": 0.0
+    },
+    {
+      "Warehouse": "PRO_6",
+      "Crate Type": "TYPE_2",
+      "Average Inventory [RTI]": 9039.6136986301
+    },
+    {
+      "Warehouse": "PRO_6",
+      "Crate Type": "TYPE_3",
+      "Average Inventory [RTI]": 0.0
+    },
+    {
+      "Warehouse": "PRO_6",
+      "Crate Type": "TYPE_4",
+      "Average Inventory [RTI]": 0.0
+    },
+    {
+      "Warehouse": "PRO_7",
+      "Crate Type": "TYPE_1",
+      "Average Inventory [RTI]": 9022.6712328767
+    },
+    {
+      "Warehouse": "PRO_7",
+      "Crate Type": "TYPE_2",
+      "Average Inventory [RTI]": 0.0
+    },
+    {
+      "Warehouse": "PRO_7",
+      "Crate Type": "TYPE_3",
+      "Average Inventory [RTI]": 0.0
+    },
+    {
+      "Warehouse": "PRO_7",
+      "Crate Type": "TYPE_4",
+      "Average Inventory [RTI]": 8335.8410958904
+    },
+    {
+      "Warehouse": "RDC_REVERSE",
+      "Crate Type": "TYPE_1",
+      "Average Inventory [RTI]": 663.5616438356
+    },
+    {
+      "Warehouse": "RDC_REVERSE",
+      "Crate Type": "TYPE_2",
+      "Average Inventory [RTI]": 899.7260273973
+    },
+    {
+      "Warehouse": "RDC_REVERSE",
+      "Crate Type": "TYPE_3",
+      "Average Inventory [RTI]": 959.4520547945
+    },
+    {
+      "Warehouse": "RDC_REVERSE",
+      "Crate Type": "TYPE_4",
+      "Average Inventory [RTI]": 607.6712328767
+    },
+    {
+      "Warehouse": "RPOS_DISPLAY",
+      "Crate Type": "TYPE_1",
+      "Average Inventory [RTI]": 1293.6054794521
+    },
+    {
+      "Warehouse": "RPOS_DISPLAY",
+      "Crate Type": "TYPE_2",
+      "Average Inventory [RTI]": 1774.8712328767
+    },
+    {
+      "Warehouse": "RPOS_DISPLAY",
+      "Crate Type": "TYPE_3",
+      "Average Inventory [RTI]": 1948.3534246575
+    },
+    {
+      "Warehouse": "RPOS_DISPLAY",
+      "Crate Type": "TYPE_4",
+      "Average Inventory [RTI]": 1289.9863013699
+    },
+    {
+      "Warehouse": "RPOS_REVERSE",
+      "Crate Type": "TYPE_1",
+      "Average Inventory [RTI]": 1990.5178082192
+    },
+    {
+      "Warehouse": "RPOS_REVERSE",
+      "Crate Type": "TYPE_2",
+      "Average Inventory [RTI]": 1975.2821917808
+    },
+    {
+      "Warehouse": "RPOS_REVERSE",
+      "Crate Type": "TYPE_3",
+      "Average Inventory [RTI]": 1991.6821917808
+    },
+    {
+      "Warehouse": "RPOS_REVERSE",
+      "Crate Type": "TYPE_4",
+      "Average Inventory [RTI]": 2000.5835616438
+    }
+  ],
+  "zero_stock_by_producer_type": [
+    {
+      "Producer": "PRO_1",
+      "Crate Type": "TYPE_1",
+      "Zero-Stock Days": 0,
+      "Observed Days": 365,
+      "Zero-Stock Frequency [%]": 0.0
+    },
+    {
+      "Producer": "PRO_1",
+      "Crate Type": "TYPE_3",
+      "Zero-Stock Days": 0,
+      "Observed Days": 365,
+      "Zero-Stock Frequency [%]": 0.0
+    },
+    {
+      "Producer": "PRO_2",
+      "Crate Type": "TYPE_2",
+      "Zero-Stock Days": 0,
+      "Observed Days": 365,
+      "Zero-Stock Frequency [%]": 0.0
+    },
+    {
+      "Producer": "PRO_2",
+      "Crate Type": "TYPE_4",
+      "Zero-Stock Days": 0,
+      "Observed Days": 365,
+      "Zero-Stock Frequency [%]": 0.0
+    },
+    {
+      "Producer": "PRO_3",
+      "Crate Type": "TYPE_3",
+      "Zero-Stock Days": 16,
+      "Observed Days": 365,
+      "Zero-Stock Frequency [%]": 4.3835616438
+    },
+    {
+      "Producer": "PRO_3",
+      "Crate Type": "TYPE_4",
+      "Zero-Stock Days": 0,
+      "Observed Days": 365,
+      "Zero-Stock Frequency [%]": 0.0
+    },
+    {
+      "Producer": "PRO_4",
+      "Crate Type": "TYPE_2",
+      "Zero-Stock Days": 0,
+      "Observed Days": 365,
+      "Zero-Stock Frequency [%]": 0.0
+    },
+    {
+      "Producer": "PRO_4",
+      "Crate Type": "TYPE_3",
+      "Zero-Stock Days": 10,
+      "Observed Days": 365,
+      "Zero-Stock Frequency [%]": 2.7397260274
+    },
+    {
+      "Producer": "PRO_5",
+      "Crate Type": "TYPE_1",
+      "Zero-Stock Days": 0,
+      "Observed Days": 365,
+      "Zero-Stock Frequency [%]": 0.0
+    },
+    {
+      "Producer": "PRO_5",
+      "Crate Type": "TYPE_3",
+      "Zero-Stock Days": 25,
+      "Observed Days": 365,
+      "Zero-Stock Frequency [%]": 6.8493150685
+    },
+    {
+      "Producer": "PRO_6",
+      "Crate Type": "TYPE_2",
+      "Zero-Stock Days": 0,
+      "Observed Days": 365,
+      "Zero-Stock Frequency [%]": 0.0
+    },
+    {
+      "Producer": "PRO_7",
+      "Crate Type": "TYPE_1",
+      "Zero-Stock Days": 0,
+      "Observed Days": 365,
+      "Zero-Stock Frequency [%]": 0.0
+    },
+    {
+      "Producer": "PRO_7",
+      "Crate Type": "TYPE_4",
+      "Zero-Stock Days": 0,
+      "Observed Days": 365,
+      "Zero-Stock Frequency [%]": 0.0
+    }
+  ],
+  "diagnostics": {
+    "inventory_conserved": true,
+    "initial_rti_fleet": 322800,
+    "minimum_daily_rti_fleet": 322800,
+    "maximum_daily_rti_fleet": 322800,
+    "pool_backorder_days": 171,
+    "pool_backorder_peak": 24800,
+    "pool_backorder_final": 16000,
+    "pool_backorder_last30": 14300.0,
+    "producer_backorder_days": 76,
+    "producer_backorder_peak": 7902,
+    "producer_backorder_final": 0,
+    "producer_backorder_last30": 1416.1,
+    "external_demand_total": 1795821,
+    "external_order_lines": 2534,
+    "policy": {}
+  }
+}

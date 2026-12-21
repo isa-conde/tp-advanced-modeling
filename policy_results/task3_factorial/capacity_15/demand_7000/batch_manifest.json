@@ -1,0 +1,34 @@
+{
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120
+  ],
+  "scenarios": [
+    "baseline",
+    "g_global_selection"
+  ],
+  "days": 365,
+  "demand_mean": 7000,
+  "demand_std": 1000,
+  "screening_capacity_ul_per_day": 15,
+  "workers": 3,
+  "failures": []
+}
