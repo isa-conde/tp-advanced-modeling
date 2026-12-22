@@ -1,0 +1,32 @@
+check,expected,observed,result
+rows == 360,360,360,PASS
+"no duplicate (scenario, capacity, demand, seed)",0,0,PASS
+"each (scenario, capacity, demand) has 20 rows and seeds 101-120",0 bad cells,0 bad cells [],PASS
+no missing values in KPIs and factors,0,0,PASS
+inventory_conserved True in all rows,360,360,PASS
+"demand_plan_sha256 identical between scenarios within (capacity, demand, seed)",0,0,PASS
+pool_backorders cell means match reference (abs tol 0.5),all |diff| <= 0.5,max |diff| = 0.0048; mismatches = [],PASS
+paired table has 180 rows,180,180,PASS
+[pool_backorders] Part A df_resid == 323,323,323.0,PASS
+"[pool_backorders] Part A term df == [1, 2, 2, 2, 2, 4, 4, 19, 323]","[1, 2, 2, 2, 2, 4, 4, 19, 323]","[1, 2, 2, 2, 2, 4, 4, 19, 323]",PASS
+[zero_stock_pct] Part A df_resid == 323,323,323.0,PASS
+"[zero_stock_pct] Part A term df == [1, 2, 2, 2, 2, 4, 4, 19, 323]","[1, 2, 2, 2, 2, 4, 4, 19, 323]","[1, 2, 2, 2, 2, 4, 4, 19, 323]",PASS
+[cycle_days] Part A df_resid == 323,323,323.0,PASS
+"[cycle_days] Part A term df == [1, 2, 2, 2, 2, 4, 4, 19, 323]","[1, 2, 2, 2, 2, 4, 4, 19, 323]","[1, 2, 2, 2, 2, 4, 4, 19, 323]",PASS
+[producer_backorders] Part A df_resid == 323,323,323.0,PASS
+"[producer_backorders] Part A term df == [1, 2, 2, 2, 2, 4, 4, 19, 323]","[1, 2, 2, 2, 2, 4, 4, 19, 323]","[1, 2, 2, 2, 2, 4, 4, 19, 323]",PASS
+[turnover] Part A df_resid == 323,323,323.0,PASS
+"[turnover] Part A term df == [1, 2, 2, 2, 2, 4, 4, 19, 323]","[1, 2, 2, 2, 2, 4, 4, 19, 323]","[1, 2, 2, 2, 2, 4, 4, 19, 323]",PASS
+[pool_backorders] 6.4.3 statsmodels df_resid == 152,152,152.0,PASS
+[pool_backorders] 6.4.3 tensor F == statsmodels F (rtol 1e-8),"[12.674117457871565, 2.8889593372243563, 59.43382856265161]","[12.674117457871546, 2.8889593372243527, 59.43382856265165]",PASS
+[zero_stock_pct] 6.4.3 statsmodels df_resid == 152,152,152.0,PASS
+[zero_stock_pct] 6.4.3 tensor F == statsmodels F (rtol 1e-8),"[50.530470862794054, 3.162829792122923, 29.851855979952088]","[50.53047086279404, 3.1628297921229187, 29.851855979952106]",PASS
+[cycle_days] 6.4.3 statsmodels df_resid == 152,152,152.0,PASS
+[cycle_days] 6.4.3 tensor F == statsmodels F (rtol 1e-8),"[0.6851361747128816, 18.225139610060292, 4.299878679748719]","[0.6851361747128791, 18.22513961006029, 4.2998786797487245]",PASS
+[producer_backorders] 6.4.3 statsmodels df_resid == 152,152,152.0,PASS
+[producer_backorders] 6.4.3 tensor F == statsmodels F (rtol 1e-8),"[31.828294472444306, 0.5355120622604679, 30.77627416148958]","[31.828294472444277, 0.535512062260466, 30.77627416148959]",PASS
+[turnover] 6.4.3 statsmodels df_resid == 152,152,152.0,PASS
+[turnover] 6.4.3 tensor F == statsmodels F (rtol 1e-8),"[226.92891156850237, 89.91590234603854, 42.38202175920699]","[226.92891156850231, 89.91590234603865, 42.38202175920698]",PASS
+torch.cuda.max_memory_allocated() > 0,> 0 MiB,247.54 MiB,PASS
+max GPU utilization during GPU stage > 0,> 0 %,50.0 % (5 samples),PASS
+"6.5 exact sign p CPU == GPU (pool_backorders, cap 15, dem 7000)",diff 0 (p_cpu=1.9073486328125e-06),p_gpu=1.9073486328125e-06; diff=0.0,PASS
