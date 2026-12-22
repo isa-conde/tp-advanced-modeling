@@ -1,0 +1,37 @@
+Tue Dec 22 08:57:12 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 576.02                 Driver Version: 576.02         CUDA Version: 12.9     |
+|-----------------------------------------+------------------------+----------------------+
+| GPU  Name                  Driver-Model | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce GTX 1650 Ti   WDDM  |   00000000:01:00.0 Off |                  N/A |
+| N/A   57C    P8              1W /   50W |      18MiB /   4096MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+                                                                                         
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A            1036    C+G   ...yb3d8bbwe\WindowsTerminal.exe      N/A      |
+|    0   N/A  N/A            7220    C+G   ...SnippingTool\SnippingTool.exe      N/A      |
++-----------------------------------------------------------------------------------------+
+torch.__version__ = 2.11.0+cu128
+torch.version.cuda = 12.8
+torch.cuda.get_device_name(0) = NVIDIA GeForce GTX 1650 Ti
+torch.cuda.get_device_properties(0).total_memory = 4294639616
+
+--- GPU stage summary ---
+Device: NVIDIA GeForce GTX 1650 Ti (4096 MiB), torch 2.11.0+cu128, CUDA 12.8
+Max GPU utilization during GPU stage (nvidia-smi, 0.5 s sampling, 5 samples): 50 %
+Max GPU memory used (nvidia-smi): 605 MiB
+torch.cuda.max_memory_allocated(): 247.5 MiB
+GPU stage wall time: 2.09 s
+Exact sign combinations evaluated: 47,185,920
+Bootstrap resamples: 9,000,000
+Global sign-flip resamples: 5,000,000
+Omnibus within-seed permutations: 500,000
+Total permutations and resamples on GPU: 61,685,920
