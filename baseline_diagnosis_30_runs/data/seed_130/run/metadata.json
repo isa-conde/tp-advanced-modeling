@@ -1,0 +1,119 @@
+{
+  "run_id": "20261221T104014_145575Z_306ab01a",
+  "scenario": "corrected_baseline",
+  "seed": 130,
+  "horizon_days": 365,
+  "pythonhashseed": 0,
+  "configuration": {
+    "SIMULATION_STEPS": 365,
+    "CRATE_TYPE_NAMES": [
+      "TYPE_1",
+      "TYPE_2",
+      "TYPE_3",
+      "TYPE_4"
+    ],
+    "UL_SIZE": 200,
+    "TRUCK_CAPACITY": 33,
+    "PRO_REORDER_POINT": 5000,
+    "PRO_REORDER_QTY": 33,
+    "PRO_ORDER_LT": 1,
+    "WASHING_REQUIREMENT_RATE": 0.5,
+    "RDC_DAILY_DEMAND_MEAN": 7000,
+    "RDC_DAILY_DEMAND_STD": 1000,
+    "RPOS_DISPLAY_TIME": {
+      "big": 1,
+      "medium": 1,
+      "small": 2
+    },
+    "RTI_BREAKAGE_RATE": 0.05,
+    "POOL_SCREENING_CAPACITY": 20,
+    "POOL_PROCESSING_TIME": 1,
+    "POOLER": "POOL_1",
+    "PRODUCERS": [
+      {
+        "id": "PRO_1",
+        "product": "Orange",
+        "makes_dirty": false,
+        "compatible_crates": [
+          "TYPE_1",
+          "TYPE_3"
+        ]
+      },
+      {
+        "id": "PRO_2",
+        "product": "Lemon",
+        "makes_dirty": false,
+        "compatible_crates": [
+          "TYPE_2",
+          "TYPE_4"
+        ]
+      },
+      {
+        "id": "PRO_3",
+        "product": "Apple",
+        "makes_dirty": false,
+        "compatible_crates": [
+          "TYPE_3",
+          "TYPE_4"
+        ]
+      },
+      {
+        "id": "PRO_4",
+        "product": "Banana",
+        "makes_dirty": true,
+        "compatible_crates": [
+          "TYPE_2",
+          "TYPE_3"
+        ]
+      },
+      {
+        "id": "PRO_5",
+        "product": "Peach",
+        "makes_dirty": true,
+        "compatible_crates": [
+          "TYPE_1",
+          "TYPE_3"
+        ]
+      },
+      {
+        "id": "PRO_6",
+        "product": "Plum",
+        "makes_dirty": true,
+        "compatible_crates": [
+          "TYPE_2"
+        ]
+      },
+      {
+        "id": "PRO_7",
+        "product": "Strawberry",
+        "makes_dirty": true,
+        "compatible_crates": [
+          "TYPE_1",
+          "TYPE_4"
+        ]
+      }
+    ],
+    "RDC": "RDC_1",
+    "N_RPOS_BIG": 5,
+    "N_RPOS_MEDIUM": 5,
+    "N_RPOS_SMALL": 10,
+    "N_RPOS": 20,
+    "INIT_POOL_WASHED_UL": 100,
+    "INIT_POOL_UNWASHED_UL": 100,
+    "INIT_PRO_UL": 50,
+    "INIT_RDC_UL": 15,
+    "INIT_RPOS_RTI": 260
+  },
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+  "versions": {
+    "mesa": "3.5.4",
+    "pandas": "3.0.5",
+    "openpyxl": "3.1.5"
+  },
+  "source_sha256": {
+    "Assignment_code_baseline_corrected.py": "2118f51537d3c248c3878b524d3294efdf1065cc3751ed55c0c4a769194a9cc2",
+    "run_kpis.py": "ee3ff71b01d2b1f4eb3505ec08e9eabbea26ebda8313ad8194d90fbbfd47903e",
+    "kpi.md": "3f285bb56d9e1d2626e936f9a052ce57b08296d330ddedb39ecfe90202eda798",
+    "docs/Notas TP - SdS.pdf": "aae57615314b66005d4cacdd40be71dbefad312b367b52945fe751bfb842f841"
+  }
+}
